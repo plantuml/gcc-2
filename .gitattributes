@@ -1,2 +1,3 @@
 gradlew text eol=lf
 c/** linguist-generated=true
+expected.txt text eol=lf

@@ -143,17 +143,20 @@ TeaVM 0.16 generates the same `bitCount` (it gives the same wrong values on macO
 
 ## Results
 
-| compiler | `c/` and `repro/bitcount.c` | with `-fwrapv` |
+| compiler | without `-fwrapv` | with `-fwrapv` |
 |---|---|---|
-| gcc 13.3 `-O2` (Ubuntu 24.04, x86-64) | ok (checked by me) | ok (checked by me) |
-| **clang 18.1 `-O1`, `-O2` (Ubuntu 24.04, x86-64)** | **wrong** (checked by me) | ok (checked by me) |
-| clang 18.1 `-O0` | ok (checked by me) | |
-| **AppleClang 17 (macOS 15, x86-64)** | **wrong**: seen first in PlantUML | ok in PlantUML |
-| AppleClang (macOS, arm64) | ok in PlantUML | |
-| MSVC (Windows, x64) | ok in PlantUML | |
+| gcc 13.3 `-O2` (Ubuntu 24.04, x86-64) | ok | ok |
+| gcc 15.2 `-O2` (Ubuntu 26.04, x86-64) | ok | ok |
+| **clang 18.1 `-O2` (Ubuntu 24.04, x86-64)** | **wrong** | ok |
+| **clang 21.1 `-O2` (Ubuntu 26.04, x86-64)** | **wrong** | ok |
+| **AppleClang 17.0 `-O2` (macOS 15, x86-64)** | **wrong** | ok |
+| AppleClang 21.0 `-O2` (macOS, arm64) | ok | ok |
+| MSVC (Windows, x64) | ok | |
 
-"in PlantUML": the native build of PlantUML (about 4000 generated C files), on GitHub Actions. The runs of the CI
-of this repository give the whole matrix for this program.
+"wrong" is the same output everywhere: `bitCount` 30, 14 and 0, `cardinality()` 0, and
+`ArrayIndexOutOfBoundsException`; `repro/bitcount.c` has 3 wrong values. These are the runs of the CI of this
+repository; clang 18.1 also fails at `-O1`, and works at `-O0`. gcc and AppleClang on arm64 give the right
+result, but the sanitizer of gcc reports the overflow all the same: they are just not exploiting it here, today.
 
 ## How it was found
 
