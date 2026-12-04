@@ -1,0 +1,6 @@
+Integer.bitCount(0xffffffff) = 32
+Integer.bitCount(0xffff0000) = 16
+Integer.bitCount(0xc0000000) = 2
+Integer.bitCount(0x7fffffff) = 31
+BitSet {62, 63}: cardinality() = 2, nextSetBit() finds 2
+Pattern.compile("[^>]+"): ok
