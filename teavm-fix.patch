@@ -1,0 +1,16 @@
+--- a/core/src/main/java/org/teavm/ast/optimization/OptimizingVisitor.java
++++ b/core/src/main/java/org/teavm/ast/optimization/OptimizingVisitor.java
+@@ -1263,7 +1263,12 @@
+ 
+     @Override
+     public void visit(WhileStatement statement) {
+-        if (statement.getBody().size() == 1 && statement.getBody().get(0) instanceof WhileStatement) {
++        if (statement.getCondition() == null && statement.getBody().size() == 1
++                && statement.getBody().get(0) instanceof WhileStatement
++                && ((WhileStatement) statement.getBody().get(0)).getCondition() == null) {
++            // while (true) { while (true) { ... } } is while (true) { ... } only when neither loop
++            // has a condition: the statements can be visited again once they have one (a block whose
++            // label is no longer used is flattened, and processSequenceImpl visits its statements again)
+             WhileStatement innerLoop = (WhileStatement) statement.getBody().get(0);
+             BreakToContinueReplacer replacer = new BreakToContinueReplacer(innerLoop, statement);
+             replacer.visit(innerLoop.getBody());
